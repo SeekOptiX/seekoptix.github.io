@@ -43,6 +43,10 @@ jobs:
           git add site
           git diff --cached --quiet || { git commit -m "Mirror site from $SOURCE_URL"; git push; }
 
+      - name: Apply hand-edited overrides (e.g. images with English labels)
+        run: |
+          if [ -d overrides ]; then cp -r overrides/. site/; ls -R overrides; fi
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
