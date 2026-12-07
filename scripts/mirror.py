@@ -13,6 +13,7 @@ references, then makes the copy self-contained:
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
 import urllib.request
@@ -86,6 +87,11 @@ def main(src: str, out_dir: str, lang: str = "en") -> None:
                 text = set_default_language(text, lang)
                 print(f"  default language -> {lang}")
             data = text.encode("utf-8")
+        if rel.endswith((".js", ".css")):        # new name per content, so browsers never reuse a stale copy
+            stem, ext = rel.rsplit(".", 1)
+            new_rel = f"{stem}.{hashlib.sha1(data).hexdigest()[:8]}.{ext}"
+            html = html.replace(f'"{rel}"', f'"{new_rel}"')
+            rel = new_rel
         save(out, rel, data)
     print("Media:")
     missing = []
