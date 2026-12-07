@@ -1,0 +1,6 @@
+{
+  "_comment": "Exact text corrections applied to the JS bundle after every mirror. Each entry: [find, replace].",
+  "js": [
+    ["{name:\"数值孔径\",value:\"0.5 mm\"}", "{name:\"数值孔径\",value:\"0.5\"}"]
+  ]
+}

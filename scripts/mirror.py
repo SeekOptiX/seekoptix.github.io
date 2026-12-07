@@ -14,6 +14,7 @@ references, then makes the copy self-contained:
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import sys
 import urllib.request
@@ -62,6 +63,20 @@ def english_head(html: str) -> str:
     return html
 
 
+def apply_fixes(js: str) -> str:
+    """Exact corrections listed in scripts/fixes.json (e.g. wrong units in the spec table)."""
+    path = Path(__file__).with_name("fixes.json")
+    if not path.exists():
+        return js
+    for find, repl in json.loads(path.read_text(encoding="utf-8")).get("js", []):
+        if find in js:
+            js = js.replace(find, repl)
+            print(f"  fix applied: {find} -> {repl}")
+        elif repl not in js:
+            print(f"  WARNING: fix not applied, text not found: {find}")
+    return js
+
+
 def main(src: str, out_dir: str, lang: str = "en") -> None:
     base = src.rstrip("/") + "/"
     out = Path(out_dir)
@@ -85,6 +100,7 @@ def main(src: str, out_dir: str, lang: str = "en") -> None:
             text = ABS.sub(lambda m: m.group(1) + prefix + m.group(2), text)
             if rel.endswith(".js") and "useState(" in text and '==="en"' in text:
                 text = set_default_language(text, lang)
+                text = apply_fixes(text)
                 print(f"  default language -> {lang}")
             data = text.encode("utf-8")
         if rel.endswith((".js", ".css")):        # new name per content, so browsers never reuse a stale copy
