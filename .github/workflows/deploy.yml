@@ -33,7 +33,7 @@ jobs:
         if: ${{ inputs.refresh || hashFiles('site/index.html') == '' }}
         run: |
           rm -rf site
-          python3 scripts/mirror.py "$SOURCE_URL" site
+          python3 scripts/mirror.py "$SOURCE_URL" site --lang=en
 
       - name: Commit the mirrored files
         if: ${{ steps.mirror.outcome == 'success' }}
